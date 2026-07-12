@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+<ui:composition template="/WEB-INF/templates/base.xhtml">
+  <ui:define name="title">Coupons — PrintPadi</ui:define>
+  <ui:define name="content">
+    <ui:include src="/dashboard/_nav.xhtml">
+      <ui:param name="section" value="coupons"/>
+    </ui:include>
+    <h1 class="text-xl font-extrabold mb-1">Coupon codes</h1>
+    <p class="text-xs text-slate-500 mb-4">Share codes on WhatsApp/flyers. A use is only counted when an order is actually paid.
+      Untick "active" to switch a coupon off. Uses so far:
+      <span class="font-semibold">#{couponsBean.usesSummary}</span>
+    </p>
+
+    <h:form styleClass="bg-white rounded-2xl border border-slate-200 p-5 mb-6">
+      <h2 class="font-extrabold mb-3">Coupons</h2>
+      <div class="space-y-4 text-sm">
+        <ui:repeat value="#{couponsBean.coupons}" var="c">
+          <div class="border-b border-slate-100 pb-3">
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block text-xs">Code
+                <h:inputText value="#{c.code}" styleClass="mt-1"/>
+              </label>
+              <label class="block text-xs">Kind
+                <h:selectOneMenu value="#{c.kind}" styleClass="mt-1">
+                  <f:selectItems value="#{couponsBean.kinds}" var="k"
+                                 itemValue="#{k}" itemLabel="#{k.label}"/>
+                </h:selectOneMenu>
+              </label>
+              <label class="block text-xs">Value
+                <h:inputText value="#{c.value}" styleClass="mt-1">
+                  <f:convertNumber minFractionDigits="0" maxFractionDigits="2"/>
+                </h:inputText>
+              </label>
+              <label class="block text-xs">Min subtotal
+                <h:inputText value="#{c.minSubtotal}" styleClass="mt-1">
+                  <f:convertNumber minFractionDigits="0" maxFractionDigits="2"/>
+                </h:inputText>
+              </label>
+              <label class="block text-xs">Expires on
+                <h:inputText value="#{c.expiresOn}" styleClass="mt-1">
+                  <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
+                  <f:passThroughAttribute name="type" value="date"/>
+                </h:inputText>
+              </label>
+              <label class="block text-xs">Max uses
+                <h:inputText value="#{c.maxUses}" styleClass="mt-1">
+                  <f:convertNumber integerOnly="true"/>
+                </h:inputText>
+              </label>
+              <label class="flex items-center gap-1 text-xs">
+                <h:selectBooleanCheckbox value="#{c.active}"/> Active
+              </label>
+            </div>
+          </div>
+        </ui:repeat>
+        <div class="bg-brand-50/50 rounded-xl p-3">
+          <div class="text-xs font-bold text-brand-700 mb-2">Add new</div>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block text-xs">Code
+              <h:inputText value="#{couponsBean.newCoupon.code}" styleClass="mt-1"/>
+            </label>
+            <label class="block text-xs">Kind
+              <h:selectOneMenu value="#{couponsBean.newCoupon.kind}" styleClass="mt-1">
+                <f:selectItems value="#{couponsBean.kinds}" var="k"
+                               itemValue="#{k}" itemLabel="#{k.label}"/>
+              </h:selectOneMenu>
+            </label>
+            <label class="block text-xs">Value
+              <h:inputText value="#{couponsBean.newCoupon.value}" styleClass="mt-1">
+                <f:convertNumber minFractionDigits="0" maxFractionDigits="2"/>
+              </h:inputText>
+            </label>
+            <label class="block text-xs">Min subtotal
+              <h:inputText value="#{couponsBean.newCoupon.minSubtotal}" styleClass="mt-1">
+                <f:convertNumber minFractionDigits="0" maxFractionDigits="2"/>
+              </h:inputText>
+            </label>
+            <label class="block text-xs">Expires on
+              <h:inputText value="#{couponsBean.newCoupon.expiresOn}" styleClass="mt-1">
+                <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
+                <f:passThroughAttribute name="type" value="date"/>
+              </h:inputText>
+            </label>
+            <label class="block text-xs">Max uses
+              <h:inputText value="#{couponsBean.newCoupon.maxUses}" styleClass="mt-1">
+                <f:convertNumber integerOnly="true"/>
+              </h:inputText>
+            </label>
+            <label class="flex items-center gap-1 text-xs">
+              <h:selectBooleanCheckbox value="#{couponsBean.newCoupon.active}"/> Active
+            </label>
+          </div>
+        </div>
+      </div>
+      <h:commandButton value="Save coupons" action="#{couponsBean.save}" styleClass="btn-primary w-full mt-4"/>
+    </h:form>
+  </ui:define>
+</ui:composition>
+</html>

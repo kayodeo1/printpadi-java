@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+<ui:composition template="/WEB-INF/templates/base.xhtml">
+  <ui:define name="title">Free PDF Tools Online — Merge, Compress, Stamp, Watermark | PrintPadi</ui:define>
+  <ui:define name="content">
+    <h1 class="text-2xl font-extrabold mb-2">Free PDF tools</h1>
+    <p class="text-slate-600 text-sm mb-6">Fix up your document, then print it if you like. No sign-up, files auto-deleted.</p>
+
+    <ui:repeat value="#{toolsIndex.featured}" var="entry">
+      <a href="#{request.contextPath}/tools/stamp.xhtml"
+         class="block bg-gradient-to-br from-brand-600 to-brand-800 text-white rounded-2xl p-5 mb-4 shadow-md hover:shadow-lg transition">
+        <div class="flex items-center gap-4">
+          <div class="text-4xl bg-white/15 rounded-2xl w-16 h-16 flex items-center justify-center shrink-0">#{entry.value.icon}</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-lg">#{entry.value.title}</span>
+              <span class="text-[10px] font-bold bg-white text-brand-700 rounded-full px-2 py-0.5">NEW</span>
+            </div>
+            <div class="text-sm text-white/85">#{entry.value.blurb}</div>
+          </div>
+          <span class="ml-auto text-2xl">→</span>
+        </div>
+      </a>
+    </ui:repeat>
+
+    <div class="grid grid-cols-2 gap-3">
+      <ui:repeat value="#{toolsIndex.tools}" var="entry">
+        <a href="#{request.contextPath}/tools/tool.xhtml?slug=#{entry.key}"
+           class="bg-white rounded-2xl border border-slate-200 p-4 hover:border-brand-600 hover:shadow-sm transition">
+          <div class="text-2xl mb-2">#{entry.value.icon}</div>
+          <div class="font-bold text-sm">#{entry.value.title}</div>
+          <div class="text-xs text-slate-500 mt-0.5">#{entry.value.blurbShort}</div>
+        </a>
+      </ui:repeat>
+    </div>
+  </ui:define>
+</ui:composition>
+</html>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Production datasource for the Docker/VPS image. TomEE substitutes ${VAR}
+  from system properties and environment variables at boot, so the secrets
+  never live in this file — set them in the container environment:
+
+    DB_URL       e.g. jdbc:postgresql://db-host:5432/printpadi
+    DB_USER      e.g. printpadi
+    DB_PASSWORD  the Postgres password
+
+  The JNDI name jdbc/printpadi matches src/main/resources/META-INF/persistence.xml.
+-->
+<tomee>
+  <Resource id="jdbc/printpadi" type="DataSource">
+    JdbcDriver = org.postgresql.Driver
+    JdbcUrl = ${DB_URL}
+    UserName = ${DB_USER}
+    Password = ${DB_PASSWORD}
+    JtaManaged = true
+    MaxActive = 20
+    MinIdle = 2
+    TestOnBorrow = true
+    ValidationQuery = SELECT 1
+  </Resource>
+</tomee>

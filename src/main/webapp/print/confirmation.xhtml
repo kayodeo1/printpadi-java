@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+<ui:composition template="/WEB-INF/templates/base.xhtml">
+  <ui:define name="title">Order #{not empty orderView.order ? orderView.order.reference : ''} — #{siteSettings.businessName}</ui:define>
+  <ui:define name="head_extra">
+    <meta name="robots" content="noindex"/>
+  </ui:define>
+  <ui:define name="metadata">
+      <f:viewParam name="reference" value="#{orderView.reference}"/>
+      <f:viewAction action="#{orderView.load}"/>
+    </ui:define>
+  <ui:define name="content">
+
+    <ui:fragment rendered="#{orderView.order ne null}">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center">
+        <ui:fragment rendered="#{orderView.pendingPayment}">
+          <h1 class="text-2xl font-extrabold mb-2">Almost there</h1>
+          <p class="text-slate-600 mb-4">This order hasn't been paid for yet.</p>
+          <a href="#{orderView.payUrl}" class="btn-primary">Pay ₦#{fmt.naira(orderView.order.total)}</a>
+        </ui:fragment>
+
+        <ui:fragment rendered="#{not orderView.pendingPayment}">
+          <div class="text-5xl mb-3">✅</div>
+          <h1 class="text-2xl font-extrabold mb-2">Order confirmed!</h1>
+          <p class="text-slate-600 text-sm mb-1">Your reference is</p>
+          <div class="text-3xl font-mono font-bold tracking-widest mb-4 text-brand-700">#{orderView.order.reference}</div>
+          <p class="text-sm text-slate-600 mb-4">
+            Save this reference — track your order anytime with it and your phone number.
+          </p>
+          <ui:fragment rendered="#{orderView.delivery}">
+            <p class="text-sm text-slate-600">🛵 We'll deliver (#{orderView.order.zoneName}) to:
+              <span class="font-semibold">#{orderView.order.deliveryAddress}</span></p>
+          </ui:fragment>
+          <ui:fragment rendered="#{not orderView.delivery}">
+            <p class="text-sm text-slate-600">🏪 Pickup at #{orderView.pickupDetailsOrShop}</p>
+          </ui:fragment>
+          <div class="mt-6 rounded-2xl bg-slate-50 p-4 text-left text-sm">
+            <ui:repeat value="#{orderView.order.jobs}" var="job">
+              <div class="flex justify-between gap-3 py-1">
+                <span class="break-all">#{job.originalFilename} (#{job.pageCount}p ×#{job.copies})</span>
+                <span class="shrink-0">₦#{fmt.naira(job.linePrice)}</span>
+              </div>
+            </ui:repeat>
+            <ui:fragment rendered="#{orderView.hasDiscount}">
+              <div class="flex justify-between py-1 text-brand-700 font-semibold">
+                <span>#{orderView.order.discountLabel}</span>
+                <span>−₦#{fmt.naira(orderView.order.discountAmount)}</span>
+              </div>
+            </ui:fragment>
+            <ui:fragment rendered="#{orderView.hasServiceFee}">
+              <div class="flex justify-between py-1 text-slate-500">
+                <span>Service charge</span>
+                <span>₦#{fmt.naira(orderView.order.serviceFee)}</span>
+              </div>
+            </ui:fragment>
+            <div class="flex justify-between py-1 text-slate-500">
+              <span>Delivery</span>
+              <span>₦#{fmt.naira(orderView.order.deliveryFee)}</span>
+            </div>
+            <div class="flex justify-between pt-2 border-t font-extrabold">
+              <span>Total paid</span>
+              <span>₦#{fmt.naira(orderView.order.total)}</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-400 mt-3">🗑️ Your files are auto-deleted 24h after your order completes.</p>
+          <a href="#{orderView.trackUrl}"
+             class="inline-block mt-6 text-brand-700 underline text-sm font-semibold">Track this order</a>
+        </ui:fragment>
+      </div>
+    </ui:fragment>
+  </ui:define>
+</ui:composition>
+</html>

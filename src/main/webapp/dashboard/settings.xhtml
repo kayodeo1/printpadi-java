@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+<ui:composition template="/WEB-INF/templates/base.xhtml">
+  <ui:define name="title">Settings — PrintPadi</ui:define>
+  <ui:define name="content">
+    <ui:include src="/dashboard/_nav.xhtml">
+      <ui:param name="section" value="settings"/>
+    </ui:include>
+    <h1 class="text-xl font-extrabold mb-4">Shop settings</h1>
+
+    <h:form styleClass="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 text-sm">
+      <label class="block">Business name
+        <h:inputText value="#{settingsBean.businessName}" styleClass="mt-1"/>
+      </label>
+      <label class="block">Service charge percent
+        <h:inputText value="#{settingsBean.serviceChargePercent}" styleClass="mt-1">
+          <f:convertNumber minFractionDigits="0" maxFractionDigits="2"/>
+        </h:inputText>
+        <span class="text-xs text-slate-400 font-normal">Added to every order as a % of the (discounted) printing cost. 0 = none.</span>
+      </label>
+      <label class="block">Contact phone
+        <h:inputText value="#{settingsBean.contactPhone}" styleClass="mt-1"/>
+      </label>
+      <label class="block">Notify email
+        <h:inputText value="#{settingsBean.notifyEmail}" styleClass="mt-1"/>
+        <span class="text-xs text-slate-400 font-normal">Where to send new-order notifications (owner's own email).</span>
+      </label>
+      <label class="flex items-center gap-2">
+        <h:selectBooleanCheckbox value="#{settingsBean.ordersOpen}" styleClass="accent-brand-600"/>
+        Orders open
+        <span class="text-xs text-slate-400 font-normal">Untick to pause new orders (printer down, out of stock).</span>
+      </label>
+      <h:commandButton value="Save settings" action="#{settingsBean.save}" styleClass="btn-primary w-full"/>
+    </h:form>
+  </ui:define>
+</ui:composition>
+</html>

@@ -1,0 +1,21 @@
+# systemd unit for running the PrintPadi Docker container on a VPS.
+# Install: sudo cp deploy/printpadi.service /etc/systemd/system/ && sudo systemctl daemon-reload
+# Secrets live in /etc/printpadi.env (chmod 600, root-owned) — see .env.example.
+[Unit]
+Description=PrintPadi (TomEE) container
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Restart=always
+RestartSec=5
+# Pull-if-present is optional; assumes image built/loaded as "printpadi:latest"
+ExecStartPre=-/usr/bin/docker rm -f printpadi
+ExecStart=/usr/bin/docker run --rm --name printpadi \
+  --env-file /etc/printpadi.env \
+  -p 127.0.0.1:8080:8080 \
+  printpadi:latest
+ExecStop=/usr/bin/docker stop printpadi
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui">
+<ui:composition template="/WEB-INF/templates/base.xhtml">
+  <ui:define name="title">Stamp a Document Online, Free — PrintPadi</ui:define>
+  <ui:define name="head_extra">
+    <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  </ui:define>
+  <ui:define name="metadata">
+      <f:viewParam name="slug" value="#{toolBean.slug}"/>
+      <f:viewParam name="draft" value="#{toolBean.draftIndex}"/>
+      <f:viewAction action="#{toolBean.prepareStamp}"/>
+    </ui:define>
+  <ui:define name="content">
+
+    <a href="#{request.contextPath}/tools/index.xhtml" class="text-sm text-slate-500 underline">← All tools</a>
+    <h1 class="text-2xl font-extrabold mt-2 mb-2">💮 Stamp a document</h1>
+    <p class="text-slate-600 text-sm mb-6">Design your stamp, then drag it onto the exact spot on the page.</p>
+
+    <ui:fragment rendered="#{not empty toolBean.error}">
+      <div class="mb-4 rounded-xl bg-red-50 border border-red-200 text-red-800 px-4 py-3 text-sm font-medium">#{toolBean.error}</div>
+    </ui:fragment>
+    <noscript>
+      <div class="mb-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 text-sm">
+        The stamp designer needs JavaScript enabled.
+      </div>
+    </noscript>
+
+    <h:form id="stamp-form" enctype="multipart/form-data">
+      <h:inputHidden id="stamp-png" value="#{toolBean.stampPng}"/>
+      <h:inputHidden id="pos-page" value="#{toolBean.page}"/>
+      <h:inputHidden id="pos-x" value="#{toolBean.x}"/>
+      <h:inputHidden id="pos-y" value="#{toolBean.y}"/>
+      <h:inputHidden id="pos-scale" value="#{toolBean.scale}"/>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 mb-4">
+        <h2 class="font-extrabold mb-3">1 · Design your stamp</h2>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="space-y-3 text-sm">
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block text-xs">Shape
+                <select id="d-shape" class="mt-1">
+                  <option value="round">Round</option>
+                  <option value="oval">Oval</option>
+                  <option value="rect">Rectangle</option>
+                </select>
+              </label>
+              <label class="block text-xs">Ink colour
+                <select id="d-ink" class="mt-1">
+                  <option value="#1d4ed8">Blue</option>
+                  <option value="#dc2626">Red</option>
+                  <option value="#7c3aed">Purple</option>
+                  <option value="#047857">Green</option>
+                  <option value="#111827">Black</option>
+                </select>
+              </label>
+            </div>
+            <label class="block text-xs">Top text (curved)
+              <input type="text" id="d-top" class="mt-1" maxlength="40" placeholder="OJO KAYODE VENTURES"/>
+            </label>
+            <label class="block text-xs">Centre line
+              <input type="text" id="d-line1" class="mt-1" maxlength="20" placeholder="APPROVED"/>
+            </label>
+            <label class="block text-xs">Second line <span class="text-slate-400">(optional)</span>
+              <input type="text" id="d-line2" class="mt-1" maxlength="24" placeholder="Accounts Dept."/>
+            </label>
+            <label class="block text-xs">Bottom text (curved)
+              <input type="text" id="d-bottom" class="mt-1" maxlength="40" placeholder="LAGOS · NIGERIA"/>
+            </label>
+            <div class="grid grid-cols-2 gap-3 items-end">
+              <label class="flex items-center gap-2 text-xs font-semibold">
+                <input type="checkbox" id="d-date-on" class="accent-brand-600" checked="checked"/> Date line
+              </label>
+              <input type="date" id="d-date" class="text-xs"/>
+            </div>
+            <label class="block text-xs">Logo in centre <span class="text-slate-400">(optional, PNG/JPG)</span>
+              <input type="file" id="d-logo" accept=".png,.jpg,.jpeg" class="mt-1 text-xs"/>
+            </label>
+            <label class="flex items-center gap-2 text-xs font-semibold">
+              <input type="checkbox" id="d-double" class="accent-brand-600" checked="checked"/> Double border
+            </label>
+          </div>
+          <div class="flex flex-col items-center justify-center">
+            <div id="stamp-preview" class="w-56"></div>
+            <p class="text-[11px] text-slate-400 mt-2">Saved on this device — it'll be here next time.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 mb-4">
+        <h2 class="font-extrabold mb-3">2 · Choose the document &amp; spot</h2>
+
+        <ui:fragment rendered="#{toolBean.usingDraft}">
+          <h:inputHidden value="#{toolBean.draftIndex}"/>
+          <div class="flex items-center gap-3 bg-brand-50 border border-brand-600/20 rounded-xl px-4 py-3 text-sm mb-3">
+            <span class="text-2xl">📄</span>
+            <div class="min-w-0">
+              <div class="font-bold break-all">#{toolBean.draft.name}</div>
+              <div class="text-xs text-slate-500">continuing from your last result</div>
+            </div>
+          </div>
+        </ui:fragment>
+
+        <ui:fragment rendered="#{not toolBean.usingDraft}">
+          <label for="stamp-form:file-input"
+                 class="block border-2 border-dashed border-slate-300 rounded-2xl px-4 py-8 text-center cursor-pointer
+                        hover:border-brand-600 hover:bg-brand-50 transition">
+            <div class="text-3xl mb-2">📄</div>
+            <div class="font-bold">Tap to choose a PDF</div>
+          </label>
+          <p:fileUpload id="file-input" value="#{toolBean.uploadedFile}" mode="simple" skinSimple="true"
+                        auto="false" accept=".pdf"
+                        style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden"/>
+        </ui:fragment>
+
+        <div id="placement" class="hidden mt-4">
+          <div id="thumb-strip" class="flex gap-2 overflow-x-auto pb-2 mb-3"></div>
+          <div id="page-holder" class="relative mx-auto max-w-md border border-slate-200 rounded-lg overflow-hidden touch-none select-none">
+            <canvas id="page-canvas" class="w-full h-auto block"></canvas>
+            <img id="stamp-overlay" class="absolute cursor-move drop-shadow" draggable="false" alt="stamp"/>
+          </div>
+          <label class="block text-xs mt-3">Stamp size
+            <input type="range" id="size-slider" min="8" max="60" value="30" class="w-full accent-brand-600"/>
+          </label>
+          <p class="text-[11px] text-slate-400">Drag the stamp with your finger to position it.</p>
+        </div>
+      </div>
+
+      <h:commandButton id="stamp-submit" value="Stamp it" action="#{toolBean.run}" styleClass="btn-primary w-full"/>
+    </h:form>
+
+    <script>
+      window.PRINTPADI_STAMP = {
+        draftUrl: '#{toolBean.usingDraft ? toolBean.draftFileUrl : ''}',
+        formId: 'stamp-form',
+        stampPngId: 'stamp-form:stamp-png',
+        posPageId: 'stamp-form:pos-page',
+        posXId: 'stamp-form:pos-x',
+        posYId: 'stamp-form:pos-y',
+        posScaleId: 'stamp-form:pos-scale',
+        fileInputSelector: '#stamp-form\\:file-input_input, #stamp-form\\:file-input input[type=file], input[type=file][id*="file-input"]'
+      };
+    </script>
+    <script src="#{request.contextPath}/resources/js/stamp-designer.js"></script>
+  </ui:define>
+</ui:composition>
+</html>

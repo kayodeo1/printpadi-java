@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+             version="3.0">
+  <!--
+    Container-managed persistence unit. The JTA datasource "jdbc/printpadi" is
+    defined per environment in TomEE's conf/tomee.xml:
+      - local dev: H2 file database (see docs/DEV.md)
+      - VPS prod:  PostgreSQL
+    Provider is TomEE Plume's default (EclipseLink).
+  -->
+  <persistence-unit name="printpadi" transaction-type="JTA">
+    <jta-data-source>jdbc/printpadi</jta-data-source>
+    <exclude-unlisted-classes>false</exclude-unlisted-classes>
+    <properties>
+      <!-- Dev convenience; replaced by reviewed DDL before real launch.
+           EclipseLink (TomEE Plume's provider) needs its own ddl-generation
+           keys with output-mode=database to actually run the DDL against the
+           datasource; the standard JPA property alone leaves the tables uncreated. -->
+      <property name="jakarta.persistence.schema-generation.database.action" value="create-or-extend-tables"/>
+      <property name="eclipselink.ddl-generation" value="create-or-extend-tables"/>
+      <property name="eclipselink.ddl-generation.output-mode" value="database"/>
+    </properties>
+  </persistence-unit>
+</persistence>

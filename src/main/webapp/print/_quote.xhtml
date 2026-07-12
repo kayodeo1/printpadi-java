@@ -1,0 +1,16 @@
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html">
+<!-- Port of templates/printing/_quote.html — server-side initial render; JS updates #quote live. -->
+  <ui:fragment rendered="#{empty quote and empty error}">
+    <div class="text-xs text-slate-500">Choose options to see your price</div>
+  </ui:fragment>
+  <ui:fragment rendered="#{not empty error}">
+    <div class="text-xs font-semibold text-amber-700">#{error}</div>
+  </ui:fragment>
+  <ui:fragment rendered="#{not empty quote}">
+    <div>
+      <div class="text-xs text-slate-500">Printing cost — discounts &amp; delivery at checkout</div>
+      <div class="text-xl font-extrabold">₦#{fmt.naira(quote.subtotal)}</div>
+    </div>
+  </ui:fragment>
+</ui:composition>

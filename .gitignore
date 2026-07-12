@@ -1,0 +1,16 @@
+target/
+*.class
+*.war
+.idea/
+*.iml
+.vscode/
+.DS_Store
+.env
+local-db/
+tomee/
+
+# Eclipse / IDE metadata and output
+bin/
+.classpath
+.project
+.settings/

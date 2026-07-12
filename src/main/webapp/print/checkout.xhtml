@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+<ui:composition template="/WEB-INF/templates/base.xhtml">
+  <ui:define name="title">Checkout — #{siteSettings.businessName}</ui:define>
+  <ui:define name="head_extra">
+    <script>
+      window.PRINTPADI = { contextPath: '#{request.contextPath}' };
+    </script>
+  </ui:define>
+  <ui:define name="metadata">
+      <f:viewAction action="#{checkoutBean.begin}"/>
+    </ui:define>
+  <ui:define name="content">
+
+    <ui:include src="/print/_steps.xhtml">
+      <ui:param name="step" value="3"/>
+    </ui:include>
+
+    <h1 class="text-2xl font-extrabold mb-6">Checkout</h1>
+
+    <h:form id="checkout-form" prependId="false">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 mb-4">
+        <h2 class="font-extrabold mb-3">Delivery or pickup?</h2>
+        <div class="grid grid-cols-2 gap-2 text-sm mb-4">
+          <ui:repeat value="#{checkoutBean.fulfillments}" var="ful">
+            <label class="flex items-center justify-center gap-2 border border-slate-200 rounded-xl px-4 py-3 cursor-pointer font-bold
+                          has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+              <ui:fragment rendered="#{checkoutBean.fulfillmentChecked(ful.value)}">
+                <input type="radio" name="fulfillment" value="#{ful.value}" class="accent-brand-600" checked="checked"/>
+              </ui:fragment>
+              <ui:fragment rendered="#{not checkoutBean.fulfillmentChecked(ful.value)}">
+                <input type="radio" name="fulfillment" value="#{ful.value}" class="accent-brand-600"/>
+              </ui:fragment>
+              #{ful.label}
+            </label>
+          </ui:repeat>
+        </div>
+
+        <div data-fulfillment-panel="delivery" class="space-y-3 text-sm">
+          <label class="block">Delivery area
+            <select name="zone" class="mt-1">
+              <option value="">Choose your area…</option>
+              <ui:repeat value="#{checkoutBean.zones}" var="z">
+                <ui:fragment rendered="#{checkoutBean.zoneSelected(z.id)}">
+                  <option value="#{z.id}" selected="selected">#{z.name} — ₦#{fmt.naira(z.fee)}</option>
+                </ui:fragment>
+                <ui:fragment rendered="#{not checkoutBean.zoneSelected(z.id)}">
+                  <option value="#{z.id}">#{z.name} — ₦#{fmt.naira(z.fee)}</option>
+                </ui:fragment>
+              </ui:repeat>
+            </select>
+            <ui:fragment rendered="#{not empty checkoutBean.errors['zone']}">
+              <span class="text-red-700 text-xs font-semibold">#{checkoutBean.errors['zone']}</span>
+            </ui:fragment>
+          </label>
+          <label class="block">Delivery address / landmark
+            <textarea name="delivery_address" rows="2" class="mt-1"
+                      placeholder="e.g. Moremi Hall, Room 214">#{checkoutBean.values['delivery_address']}</textarea>
+            <ui:fragment rendered="#{not empty checkoutBean.errors['delivery_address']}">
+              <span class="text-red-700 text-xs font-semibold">#{checkoutBean.errors['delivery_address']}</span>
+            </ui:fragment>
+          </label>
+        </div>
+
+        <div data-fulfillment-panel="pickup" class="space-y-2 text-sm">
+          <ui:repeat value="#{checkoutBean.pickups}" var="location">
+            <label class="flex items-start gap-3 border border-slate-200 rounded-xl px-4 py-3 cursor-pointer
+                          has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+              <ui:fragment rendered="#{checkoutBean.pickupChecked(location.id)}">
+                <input type="radio" name="pickup" value="#{location.id}" class="mt-0.5 accent-brand-600" checked="checked"/>
+              </ui:fragment>
+              <ui:fragment rendered="#{not checkoutBean.pickupChecked(location.id)}">
+                <input type="radio" name="pickup" value="#{location.id}" class="mt-0.5 accent-brand-600"/>
+              </ui:fragment>
+              <span>
+                <span class="font-bold">#{location.name}</span> <span class="text-slate-500">(free)</span><br/>
+                <span class="text-slate-500 text-xs">#{location.address} · #{location.hours}</span>
+              </span>
+            </label>
+          </ui:repeat>
+          <ui:fragment rendered="#{empty checkoutBean.pickups}">
+            <p class="text-xs text-slate-500">Pickup details will be shared after your order.</p>
+          </ui:fragment>
+          <ui:fragment rendered="#{not empty checkoutBean.errors['pickup']}">
+            <span class="text-red-700 text-xs font-semibold">#{checkoutBean.errors['pickup']}</span>
+          </ui:fragment>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 mb-4">
+        <h2 class="font-extrabold mb-3">Your details</h2>
+        <div class="space-y-3 text-sm">
+          <label class="block">Name
+            <input type="text" name="customer_name" required="required"
+                   value="#{checkoutBean.values['customer_name']}" class="mt-1"/>
+            <ui:fragment rendered="#{not empty checkoutBean.errors['customer_name']}">
+              <span class="text-red-700 text-xs font-semibold">#{checkoutBean.errors['customer_name']}</span>
+            </ui:fragment>
+          </label>
+          <label class="block">Phone number (WhatsApp preferred)
+            <input type="tel" name="customer_phone" required="required"
+                   value="#{checkoutBean.values['customer_phone']}"
+                   placeholder="08012345678" class="mt-1"/>
+            <ui:fragment rendered="#{not empty checkoutBean.errors['customer_phone']}">
+              <span class="text-red-700 text-xs font-semibold">#{checkoutBean.errors['customer_phone']}</span>
+            </ui:fragment>
+          </label>
+          <label class="block">Email <span class="text-slate-400 font-normal">(optional, for your receipt)</span>
+            <input type="email" name="customer_email"
+                   value="#{checkoutBean.values['customer_email']}" class="mt-1"/>
+            <ui:fragment rendered="#{not empty checkoutBean.errors['customer_email']}">
+              <span class="text-red-700 text-xs font-semibold">#{checkoutBean.errors['customer_email']}</span>
+            </ui:fragment>
+          </label>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 mb-4">
+        <h2 class="font-extrabold mb-3">Coupon code</h2>
+        <input type="text" name="coupon_code"
+               value="#{checkoutBean.values['coupon_code']}"
+               placeholder="Enter code (optional)" autocomplete="off" class="uppercase"/>
+        <ui:fragment rendered="#{not empty checkoutBean.errors['coupon_code']}">
+          <span class="text-red-700 text-xs font-semibold">#{checkoutBean.errors['coupon_code']}</span>
+        </ui:fragment>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 mb-4">
+        <h2 class="font-extrabold mb-3">Your order</h2>
+        <div class="text-xs text-slate-500 space-y-1 mb-3">
+          <ui:repeat value="#{checkoutBean.drafts}" var="draft">
+            <div class="break-all">📄 #{draft.name} — #{draft.pages}p</div>
+          </ui:repeat>
+          <a href="#{request.contextPath}/print/options.xhtml" class="text-brand-700 underline font-semibold">Edit options</a>
+        </div>
+        <div id="breakdown">
+          <ui:include src="/print/_breakdown.xhtml">
+            <ui:param name="quote" value="#{checkoutBean.quote}"/>
+          </ui:include>
+        </div>
+      </div>
+
+      <!-- Trust strip (Django checkout footer + home trust themes) -->
+      <div class="grid grid-cols-3 gap-2 text-center mb-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-3">
+          <div class="text-lg mb-0.5">🔒</div>
+          <div class="text-[11px] font-bold">Paystack secure</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-3">
+          <div class="text-lg mb-0.5">🗑️</div>
+          <div class="text-[11px] font-bold">Files auto-deleted</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-3">
+          <div class="text-lg mb-0.5">💬</div>
+          <div class="text-[11px] font-bold">Human support</div>
+        </div>
+      </div>
+
+      <h:commandButton value="Continue to payment" action="#{checkoutBean.submit}"
+                       styleClass="btn-primary w-full"/>
+      <p class="text-center text-xs text-slate-400 mt-3">
+        🔒 Secured by Paystack · 🗑️ Files auto-deleted 24h after completion
+      </p>
+    </h:form>
+
+    <script src="#{request.contextPath}/resources/js/checkout-panels.js"></script>
+    <script src="#{request.contextPath}/resources/js/checkout-breakdown.js"></script>
+  </ui:define>
+</ui:composition>
+</html>

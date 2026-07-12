@@ -1,0 +1,24 @@
+<ui:composition xmlns:ui="jakarta.faces.facelets">
+<!-- Port of templates/printing/_steps.html — include with <ui:param name="step" value="N"/> -->
+<ol class="flex items-center gap-1.5 text-[11px] font-semibold mb-6" aria-label="Progress">
+  <li class="flex items-center gap-1.5 #{step ge 1 ? 'text-brand-700' : 'text-slate-400'}">
+    <span class="w-5 h-5 rounded-full flex items-center justify-center #{step ge 1 ? 'bg-brand-600 text-white' : 'bg-slate-200'}">1</span>
+    Upload
+  </li>
+  <li class="flex-1 h-px #{step ge 2 ? 'bg-brand-600' : 'bg-slate-200'}"></li>
+  <li class="flex items-center gap-1.5 #{step ge 2 ? 'text-brand-700' : 'text-slate-400'}">
+    <span class="w-5 h-5 rounded-full flex items-center justify-center #{step ge 2 ? 'bg-brand-600 text-white' : 'bg-slate-200'}">2</span>
+    Options
+  </li>
+  <li class="flex-1 h-px #{step ge 3 ? 'bg-brand-600' : 'bg-slate-200'}"></li>
+  <li class="flex items-center gap-1.5 #{step ge 3 ? 'text-brand-700' : 'text-slate-400'}">
+    <span class="w-5 h-5 rounded-full flex items-center justify-center #{step ge 3 ? 'bg-brand-600 text-white' : 'bg-slate-200'}">3</span>
+    Checkout
+  </li>
+  <li class="flex-1 h-px #{step ge 4 ? 'bg-brand-600' : 'bg-slate-200'}"></li>
+  <li class="flex items-center gap-1.5 #{step ge 4 ? 'text-brand-700' : 'text-slate-400'}">
+    <span class="w-5 h-5 rounded-full flex items-center justify-center #{step ge 4 ? 'bg-brand-600 text-white' : 'bg-slate-200'}">4</span>
+    Pay
+  </li>
+</ol>
+</ui:composition>

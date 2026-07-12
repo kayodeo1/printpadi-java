@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+<ui:composition template="/WEB-INF/templates/base.xhtml">
+  <ui:define name="title">Done — PrintPadi</ui:define>
+  <ui:define name="head_extra">
+    <meta name="robots" content="noindex"/>
+  </ui:define>
+  <ui:define name="content">
+    <ui:fragment rendered="#{not toolResult.ready}">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center">
+        <p class="text-slate-600 text-sm mb-4">No recent tool result in this session.</p>
+        <a href="#{request.contextPath}/tools/index.xhtml" class="btn-primary">← All tools</a>
+      </div>
+    </ui:fragment>
+
+    <ui:fragment rendered="#{toolResult.ready}">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center">
+        <div class="text-5xl mb-3">🎉</div>
+        <h1 class="text-xl font-extrabold mb-2">#{toolResult.outcome.toolTitle} — done!</h1>
+        <p class="text-sm text-slate-600 mb-2">
+          #{toolResult.outcome.outName}<ui:fragment rendered="#{toolResult.outcome.pageCount != null}"> · #{toolResult.outcome.pageCount} page<h:outputText value="#{toolResult.outcome.pageCount == 1 ? '' : 's'}"/></ui:fragment> · #{toolResult.outcome.resultKb} KB
+        </p>
+        <ui:fragment rendered="#{toolResult.outcome.savedPercent != null}">
+          <p class="inline-block bg-brand-50 text-brand-800 border border-brand-600/20 text-xs font-bold rounded-full px-3 py-1 mb-4">
+            #{toolResult.outcome.savedPercent}% smaller 📉
+          </p>
+        </ui:fragment>
+        <div class="flex flex-col gap-3 mt-2">
+          <a href="#{request.contextPath}/api/tools/download/#{toolResult.outcome.downloadIndex}" class="btn-primary">⬇️ Download</a>
+          <ui:fragment rendered="#{toolResult.outcome.printable}">
+            <a href="#{request.contextPath}/print/options.xhtml"
+               class="inline-flex items-center justify-center gap-2 border-2 border-brand-600 text-brand-700 font-bold rounded-xl px-6 py-3 hover:bg-brand-50">
+              🖨️ Print this document
+            </a>
+          </ui:fragment>
+        </div>
+      </div>
+
+      <ui:fragment rendered="#{not empty toolResult.outcome.chainTools}">
+        <div class="mt-6">
+          <h2 class="font-bold text-sm text-slate-600 mb-3">Not done yet? Keep working on this file:</h2>
+          <div class="grid grid-cols-2 gap-3">
+            <ui:repeat value="#{toolResult.outcome.chainTools}" var="chained">
+              <a href="#{request.contextPath}/#{chained.href}"
+                 class="bg-white rounded-2xl border border-slate-200 p-4 hover:border-brand-600 transition">
+                <div class="text-xl mb-1">#{chained.tool.icon}</div>
+                <div class="font-bold text-sm">#{chained.tool.title}</div>
+                <div class="text-xs text-slate-500">#{chained.tool.blurbChain}</div>
+              </a>
+            </ui:repeat>
+          </div>
+        </div>
+      </ui:fragment>
+    </ui:fragment>
+  </ui:define>
+</ui:composition>
+</html>

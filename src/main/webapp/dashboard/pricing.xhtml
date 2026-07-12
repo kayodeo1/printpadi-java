@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+<ui:composition template="/WEB-INF/templates/base.xhtml">
+  <ui:define name="title">Pricing — PrintPadi</ui:define>
+  <ui:define name="content">
+    <ui:include src="/dashboard/_nav.xhtml">
+      <ui:param name="section" value="pricing"/>
+    </ui:include>
+    <h1 class="text-xl font-extrabold mb-4">Per-page prices (₦)</h1>
+
+    <h:form styleClass="bg-white rounded-2xl border border-slate-200 p-5 mb-6">
+      <div class="space-y-3 text-sm">
+        <ui:repeat value="#{pricingBean.rates}" var="rate">
+          <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="font-semibold">#{pricingBean.rateLabel(rate)}</div>
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="w-24">
+                <h:inputText value="#{rate.pricePerPage}" styleClass="w-full">
+                  <f:convertNumber minFractionDigits="0" maxFractionDigits="2"/>
+                </h:inputText>
+              </div>
+              <label class="flex items-center gap-1 text-xs">
+                <h:selectBooleanCheckbox value="#{rate.active}"/> on
+              </label>
+            </div>
+          </div>
+        </ui:repeat>
+      </div>
+      <h:commandButton value="Save prices" action="#{pricingBean.saveRates}" styleClass="btn-primary w-full mt-5"/>
+    </h:form>
+
+    <h:form styleClass="bg-white rounded-2xl border border-slate-200 p-5 mb-6">
+      <h2 class="font-extrabold mb-3">Bulk discounts (automatic)</h2>
+      <div class="space-y-4 text-sm">
+        <ui:repeat value="#{pricingBean.volumes}" var="vol">
+          <div class="border-b border-slate-100 pb-3">
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block text-xs">Min pages
+                <h:inputText value="#{vol.minPages}" styleClass="mt-1">
+                  <f:convertNumber integerOnly="true"/>
+                </h:inputText>
+              </label>
+              <label class="block text-xs">Percent
+                <h:inputText value="#{vol.percent}" styleClass="mt-1">
+                  <f:convertNumber minFractionDigits="0" maxFractionDigits="2"/>
+                </h:inputText>
+              </label>
+              <label class="flex items-center gap-1 text-xs">
+                <h:selectBooleanCheckbox value="#{vol.active}"/> Active
+              </label>
+            </div>
+          </div>
+        </ui:repeat>
+        <div class="bg-brand-50/50 rounded-xl p-3">
+          <div class="text-xs font-bold text-brand-700 mb-2">Add new</div>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block text-xs">Min pages
+              <h:inputText value="#{pricingBean.newVolume.minPages}" styleClass="mt-1">
+                <f:convertNumber integerOnly="true"/>
+              </h:inputText>
+            </label>
+            <label class="block text-xs">Percent
+              <h:inputText value="#{pricingBean.newVolume.percent}" styleClass="mt-1">
+                <f:convertNumber minFractionDigits="0" maxFractionDigits="2"/>
+              </h:inputText>
+            </label>
+            <label class="flex items-center gap-1 text-xs">
+              <h:selectBooleanCheckbox value="#{pricingBean.newVolume.active}"/> Active
+            </label>
+          </div>
+        </div>
+      </div>
+      <h:commandButton value="Save bulk discounts" action="#{pricingBean.saveVolumes}" styleClass="btn-primary w-full mt-4"/>
+    </h:form>
+    <p class="text-xs text-slate-500 -mt-4 mb-2">e.g. min pages 3000 + percent 5 = "5% off orders of 3,000+ printed pages".
+      The biggest qualifying discount applies automatically; if a customer's coupon is worth more, the coupon wins instead.</p>
+  </ui:define>
+</ui:composition>
+</html>

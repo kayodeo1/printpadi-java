@@ -1,0 +1,32 @@
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html">
+<!-- Port of templates/printing/_breakdown.html — server-side initial render; JS updates #breakdown live. -->
+  <ui:fragment rendered="#{not empty error}">
+    <div class="rounded-lg bg-amber-50 border border-amber-200 text-amber-800 px-3 py-2 text-xs font-medium">#{error}</div>
+  </ui:fragment>
+  <ui:fragment rendered="#{empty error and not empty quote}">
+    <div class="text-sm space-y-1">
+      <div class="flex justify-between"><span>Printing</span><span>₦#{fmt.naira(quote.subtotal)}</span></div>
+      <ui:fragment rendered="#{quote.discount ne null and quote.discount.signum() ne 0}">
+        <div class="flex justify-between text-brand-700 font-semibold">
+          <span>#{quote.discountLabel}</span><span>−₦#{fmt.naira(quote.discount)}</span>
+        </div>
+      </ui:fragment>
+      <ui:fragment rendered="#{quote.serviceFee ne null and quote.serviceFee.signum() ne 0}">
+        <div class="flex justify-between text-slate-500"><span>Service charge</span><span>₦#{fmt.naira(quote.serviceFee)}</span></div>
+      </ui:fragment>
+      <div class="flex justify-between text-slate-500"><span>Delivery</span><span>₦#{fmt.naira(quote.deliveryFee)}</span></div>
+      <div class="flex justify-between font-extrabold text-lg border-t border-slate-200 pt-2 mt-2">
+        <span>Total</span><span>₦#{fmt.naira(quote.total)}</span>
+      </div>
+      <ui:fragment rendered="#{not empty quote.couponError}">
+        <div class="rounded-lg bg-amber-50 border border-amber-200 text-amber-800 px-3 py-2 text-xs font-medium">
+          #{quote.couponError}
+        </div>
+      </ui:fragment>
+      <ui:fragment rendered="#{empty quote.couponError and quote.coupon ne null}">
+        <div class="text-xs text-brand-700 font-semibold">Coupon #{quote.coupon.code} applied 🎉</div>
+      </ui:fragment>
+    </div>
+  </ui:fragment>
+</ui:composition>

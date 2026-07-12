@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+<ui:composition template="/WEB-INF/templates/base.xhtml">
+  <ui:define name="title">Orders closed — #{siteSettings.businessName}</ui:define>
+  <ui:define name="content">
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center">
+      <div class="text-5xl mb-3">😴</div>
+      <h1 class="text-xl font-bold mb-2">We're not taking orders right now</h1>
+      <p class="text-sm text-slate-600">Please check back soon
+        <ui:fragment rendered="#{not empty siteSettings.contactPhone}">
+          or call/WhatsApp #{siteSettings.contactPhone}
+        </ui:fragment>.</p>
+    </div>
+  </ui:define>
+</ui:composition>
+</html>

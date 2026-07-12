@@ -1,0 +1,21 @@
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html">
+  <div class="flex items-center justify-between mb-5">
+    <nav class="flex gap-1 text-sm font-semibold overflow-x-auto">
+      <a href="#{request.contextPath}/dashboard/queue.xhtml"
+         class="px-3 py-2 rounded-lg whitespace-nowrap #{section eq 'queue' ? 'bg-brand-600 text-white' : 'hover:bg-slate-100'}">Orders</a>
+      <a href="#{request.contextPath}/dashboard/pricing.xhtml"
+         class="px-3 py-2 rounded-lg whitespace-nowrap #{section eq 'pricing' ? 'bg-brand-600 text-white' : 'hover:bg-slate-100'}">Pricing</a>
+      <a href="#{request.contextPath}/dashboard/coupons.xhtml"
+         class="px-3 py-2 rounded-lg whitespace-nowrap #{section eq 'coupons' ? 'bg-brand-600 text-white' : 'hover:bg-slate-100'}">Coupons</a>
+      <a href="#{request.contextPath}/dashboard/fulfillment.xhtml"
+         class="px-3 py-2 rounded-lg whitespace-nowrap #{section eq 'fulfillment' ? 'bg-brand-600 text-white' : 'hover:bg-slate-100'}">Delivery</a>
+      <a href="#{request.contextPath}/dashboard/settings.xhtml"
+         class="px-3 py-2 rounded-lg whitespace-nowrap #{section eq 'settings' ? 'bg-brand-600 text-white' : 'hover:bg-slate-100'}">Settings</a>
+    </nav>
+    <h:form>
+      <h:commandButton value="Log out" action="#{loginBean.logout}"
+                       styleClass="text-xs text-slate-500 underline bg-transparent border-0 cursor-pointer"/>
+    </h:form>
+  </div>
+</ui:composition>

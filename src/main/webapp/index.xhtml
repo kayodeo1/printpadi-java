@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+<ui:composition template="/WEB-INF/templates/base.xhtml">
+  <ui:define name="title">PrintPadi — Print Documents Online at University of Ibadan | Free PDF Tools</ui:define>
+  <ui:define name="head_extra">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "#{siteSettings.businessName}",
+  "description": "Online printing service for University of Ibadan students — upload from your phone, pay online, pick up on campus or get delivery. Free PDF tools included.",
+  "url": "#{request.requestURL}",
+  "areaServed": "University of Ibadan, Ibadan, Nigeria",
+  "address": { "@type": "PostalAddress", "addressLocality": "Ibadan", "addressRegion": "Oyo", "addressCountry": "NG" },
+  "telephone": "#{siteSettings.contactPhone}"
+}
+    </script>
+  </ui:define>
+  <ui:define name="content">
+    <section class="text-center pt-8 pb-10">
+      <h1 class="text-4xl font-extrabold tracking-tight mb-3 leading-tight">
+        Print from your phone.<br/>No queue. No flash drive.
+      </h1>
+      <p class="text-slate-600 mb-2 max-w-md mx-auto">
+        Upload your document, pay online, and we handle the rest —
+        ready for pickup at the University of Ibadan or delivered to you.
+      </p>
+      <ui:fragment rendered="#{homeBean.cheapest ne null}">
+        <p class="text-sm font-semibold text-brand-700 mb-7">From ₦#{fmt.naira(homeBean.cheapest.pricePerPage)} per page</p>
+      </ui:fragment>
+      <a href="#{request.contextPath}/print/upload.xhtml" class="btn-primary text-lg px-10 py-4">
+        🖨️ Print a document
+      </a>
+    </section>
+
+    <section class="grid grid-cols-3 gap-3 text-center mb-10">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4">
+        <div class="text-2xl mb-1">📤</div>
+        <div class="font-bold text-sm">1. Upload</div>
+        <div class="text-xs text-slate-500">PDF or photos</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4">
+        <div class="text-2xl mb-1">💳</div>
+        <div class="font-bold text-sm">2. Pay</div>
+        <div class="text-xs text-slate-500">Card, transfer or USSD</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4">
+        <div class="text-2xl mb-1">📦</div>
+        <div class="font-bold text-sm">3. Get it</div>
+        <div class="text-xs text-slate-500">Delivery or pickup</div>
+      </div>
+    </section>
+
+    <section class="mb-10">
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-2xl mb-1">🔒</div>
+          <div class="font-bold text-xs">Secure payments</div>
+          <div class="text-[11px] text-slate-500">Powered by Paystack — we never see your card.</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-2xl mb-1">🗑️</div>
+          <div class="font-bold text-xs">Your files stay private</div>
+          <div class="text-[11px] text-slate-500">Auto-deleted 24h after your order completes.</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-2xl mb-1">💬</div>
+          <div class="font-bold text-xs">Real human support</div>
+          <div class="text-[11px] text-slate-500">Reach us anytime on WhatsApp.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="flex items-baseline justify-between mb-4">
+        <h2 class="font-bold text-lg">Free PDF tools</h2>
+        <a href="#{request.contextPath}/tools/index.xhtml" class="text-xs text-brand-700 font-bold underline">See all 11 tools →</a>
+      </div>
+      <a href="#{request.contextPath}/tools/stamp.xhtml"
+         class="block bg-gradient-to-br from-brand-600 to-brand-800 text-white rounded-2xl p-5 mb-3 shadow-md hover:shadow-lg transition">
+        <div class="flex items-center gap-4">
+          <div class="text-3xl bg-white/15 rounded-2xl w-14 h-14 flex items-center justify-center shrink-0">💮</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold">Stamp a document</span>
+              <span class="text-[10px] font-bold bg-white text-brand-700 rounded-full px-2 py-0.5">NEW</span>
+            </div>
+            <div class="text-xs text-white/85">Design your own stamp, drop it exactly where you want.</div>
+          </div>
+          <span class="ml-auto text-xl">→</span>
+        </div>
+      </a>
+      <div class="grid grid-cols-2 gap-3">
+        <a href="#{request.contextPath}/tools/tool.xhtml?slug=compress" class="bg-white rounded-2xl border border-slate-200 p-4 hover:border-brand-600 transition">
+          <div class="text-xl mb-1">🗜️</div>
+          <div class="font-bold text-sm">Compress PDF</div>
+          <div class="text-xs text-slate-500">Make files smaller</div>
+        </a>
+        <a href="#{request.contextPath}/tools/tool.xhtml?slug=merge" class="bg-white rounded-2xl border border-slate-200 p-4 hover:border-brand-600 transition">
+          <div class="text-xl mb-1">🧷</div>
+          <div class="font-bold text-sm">Merge PDFs</div>
+          <div class="text-xs text-slate-500">Combine files into one</div>
+        </a>
+        <a href="#{request.contextPath}/tools/tool.xhtml?slug=split" class="bg-white rounded-2xl border border-slate-200 p-4 hover:border-brand-600 transition">
+          <div class="text-xl mb-1">✂️</div>
+          <div class="font-bold text-sm">Extract pages</div>
+          <div class="text-xs text-slate-500">Tap the pages you need</div>
+        </a>
+        <a href="#{request.contextPath}/tools/tool.xhtml?slug=images" class="bg-white rounded-2xl border border-slate-200 p-4 hover:border-brand-600 transition">
+          <div class="text-xl mb-1">🖼️</div>
+          <div class="font-bold text-sm">Images → PDF</div>
+          <div class="text-xs text-slate-500">Photos into a document</div>
+        </a>
+      </div>
+    </section>
+  </ui:define>
+</ui:composition>
+</html>

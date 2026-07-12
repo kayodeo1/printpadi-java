@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+<!-- Thin viewAction page: PayBean redirects to Paystack, pay_simulated, confirmation, or payment_error. -->
+<ui:composition template="/WEB-INF/templates/base.xhtml">
+  <ui:define name="title">Pay — #{siteSettings.businessName}</ui:define>
+  <ui:define name="head_extra">
+    <meta name="robots" content="noindex"/>
+  </ui:define>
+  <ui:define name="metadata">
+      <f:viewParam name="reference" value="#{payBean.reference}"/>
+      <f:viewAction action="#{payBean.begin}"/>
+    </ui:define>
+  <ui:define name="content">
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center">
+      <p class="text-sm text-slate-600">Starting payment…</p>
+    </div>
+  </ui:define>
+</ui:composition>
+</html>

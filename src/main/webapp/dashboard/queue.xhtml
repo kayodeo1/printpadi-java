@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+<ui:composition template="/WEB-INF/templates/base.xhtml">
+  <ui:define name="title">Orders — PrintPadi</ui:define>
+  <ui:define name="metadata">
+      <f:viewParam name="tab" value="#{queueBean.tab}"/>
+      <f:viewAction action="#{queueBean.load}"/>
+    </ui:define>
+  <ui:define name="content">
+
+    <ui:include src="/dashboard/_nav.xhtml">
+      <ui:param name="section" value="queue"/>
+    </ui:include>
+
+    <div class="grid grid-cols-2 gap-3 mb-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4">
+        <div class="text-xs text-slate-500 font-semibold">Today</div>
+        <div class="text-2xl font-extrabold">#{queueBean.today.nairaDisplay}</div>
+        <div class="text-xs text-slate-500">#{queueBean.today.ordersLabel}</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4">
+        <div class="text-xs text-slate-500 font-semibold">Last 7 days</div>
+        <div class="text-2xl font-extrabold">#{queueBean.week.nairaDisplay}</div>
+        <div class="text-xs text-slate-500">#{queueBean.week.ordersLabel}</div>
+      </div>
+    </div>
+
+    <div class="flex gap-1 mb-4 overflow-x-auto text-sm font-semibold">
+      <ui:repeat value="#{queueBean.tabs}" var="t">
+        <a href="#{request.contextPath}/dashboard/queue.xhtml?tab=#{t}"
+           class="px-3 py-1.5 rounded-full whitespace-nowrap #{t eq queueBean.tab ? 'bg-brand-600 text-white' : 'bg-white border border-slate-200 hover:border-brand-600'}">
+          #{queueBean.tabLabel(t)}
+        </a>
+      </ui:repeat>
+    </div>
+
+    <h:form id="queueForm">
+      <ui:repeat value="#{queueBean.orders}" var="order">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 mb-4" id="order-#{order.reference}">
+          <div class="flex items-start justify-between gap-3 mb-2">
+            <div>
+              <span class="font-mono font-bold text-brand-700">#{order.reference}</span>
+              <span class="text-xs text-slate-400 ml-1">#{queueBean.ageLabel(order)}</span>
+              <div class="font-bold">#{order.customerName} · #{queueBean.formatMoney(order.total)}</div>
+              <div class="text-xs text-slate-500">
+                <ui:fragment rendered="#{order.fulfillment.value eq 'delivery'}">
+                  🛵 #{order.zoneName} — #{order.deliveryAddress}
+                </ui:fragment>
+                <ui:fragment rendered="#{order.fulfillment.value ne 'delivery'}">
+                  🏪 #{empty order.pickupDetails ? 'Pickup' : order.pickupDetails}
+                </ui:fragment>
+              </div>
+              <ui:fragment rendered="#{queueBean.hasBreakdown(order)}">
+                <div class="text-[11px] text-slate-400">
+                  #{queueBean.formatMoney(order.subtotal)}
+                  <ui:fragment rendered="#{order.discountAmount.signum() != 0}">
+                    − #{queueBean.formatMoney(order.discountAmount)} (#{order.discountLabel})
+                  </ui:fragment>
+                  <ui:fragment rendered="#{order.serviceFee.signum() != 0}">
+                    + #{queueBean.formatMoney(order.serviceFee)} service
+                  </ui:fragment>
+                  <ui:fragment rendered="#{order.deliveryFee.signum() != 0}">
+                    + #{queueBean.formatMoney(order.deliveryFee)} delivery
+                  </ui:fragment>
+                </div>
+              </ui:fragment>
+            </div>
+            <span class="shrink-0 text-xs font-bold rounded-full px-3 py-1 #{queueBean.statusBadgeClass(order)}">
+              #{order.status.label}
+            </span>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 p-3 text-xs space-y-2 mb-3">
+            <ui:repeat value="#{order.jobs}" var="job">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-semibold break-all">#{job.originalFilename}</div>
+                  <div class="text-slate-500">
+                    #{job.pageCount}p × #{job.copies} · #{job.colorSummary} ·
+                    #{job.paperSize.label} · #{job.sides.label}
+                  </div>
+                </div>
+                <ui:fragment rendered="#{not empty job.file and job.id != null}">
+                  <a href="#{request.contextPath}/api/dashboard/orders/#{order.reference}/jobs/#{job.id}/file"
+                     class="shrink-0 font-bold text-brand-700 underline">Download</a>
+                </ui:fragment>
+                <ui:fragment rendered="#{empty job.file}">
+                  <span class="shrink-0 text-slate-400">file deleted</span>
+                </ui:fragment>
+              </div>
+            </ui:repeat>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="tel:#{order.customerPhone}"
+               class="text-xs font-bold border border-slate-300 rounded-lg px-3 py-2">📞 Call</a>
+            <a href="#{queueBean.whatsappUrl(order)}"
+               target="_blank" rel="noopener"
+               class="text-xs font-bold border border-slate-300 rounded-lg px-3 py-2">💬 WhatsApp</a>
+            <h:commandButton value="🗑️" action="#{queueBean.deleteOrder(order.reference)}"
+                             onclick="return confirm('Permanently delete order #{order.reference} and its files? This cannot be undone.');"
+                             styleClass="text-xs font-bold rounded-lg px-3 py-2 text-slate-400 border border-slate-200 hover:text-red-700 hover:border-red-200 bg-white"/>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+            <h:selectOneMenu value="#{queueBean.statusByRef[order.reference]}"
+                             styleClass="!w-auto flex-1 text-xs !py-2">
+              <f:selectItems value="#{queueBean.allStatuses}" var="st"
+                             itemValue="#{st.value}" itemLabel="#{st.label}"/>
+            </h:selectOneMenu>
+            <label class="flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+              <h:selectBooleanCheckbox value="#{queueBean.notifyByRef[order.reference]}" styleClass="accent-brand-600"/>
+              email customer
+            </label>
+            <h:commandButton value="Update" action="#{queueBean.updateStatus(order.reference)}"
+                             onclick="return confirm('Update the status of order #{order.reference}?');"
+                             styleClass="text-xs font-bold rounded-lg px-4 py-2 bg-brand-600 text-white hover:bg-brand-700 border-0"/>
+          </div>
+        </div>
+      </ui:repeat>
+
+      <ui:fragment rendered="#{empty queueBean.orders}">
+        <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
+          Nothing here right now.
+        </div>
+      </ui:fragment>
+    </h:form>
+  </ui:define>
+</ui:composition>
+</html>
